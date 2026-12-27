@@ -1,26 +1,34 @@
 using TinyDungeon.Graphics;
+using TinyDungeon.Map;
 using TinyDungeon.Movement;
 using TinyDungeon.Player;
 using TinyEngine.Drawing;
 using TinyEngine.Ecs;
+using TinyEngine.General;
 using TinyEngine.Input;
 
 namespace TinyDungeon.MainGame;
 
 public static class MainGameWorldBuilder
 {
-    public static World Build(Screen screen, InputState inputState, TimeDelta delta, SpritesOverlay sprites)
+    public static World Build(
+        Screen screen,
+        InputState inputState,
+        TimeDelta delta,
+        OverworldOverlay overworld,
+        SpritesOverlay sprites)
     {
         var world = new World();
 
         world.AddResource(inputState);
         world.AddResource(screen);
+        world.AddResource(overworld);
         world.AddResource(sprites);
         world.AddResource(delta);
         var q = new Queue<SpawnPlayerMessage>();
         q.Enqueue(new()
         {
-            SpawnPosition = new(250,250)
+            SpawnPosition = new(250, 250)
         });
         world.AddResource(q);
         world.AddResource(new Queue<StartAttackMessage>());
@@ -44,6 +52,13 @@ public static class MainGameWorldBuilder
         var playerSpawner = world.CreateInstance<PlayerSpawner>();
         playerSpawner.Execute();
 
+        MapBuilder.BuildMap(world, new MapDefinition()
+        {
+            Width = 256,
+            Height = 256,
+            Background = ((OverworldOverlay)world.Resources[typeof(OverworldOverlay)]).Background
+        });
+
         schedule.Add(world.CreateInstance<PlayerInputSystem>());
 
         schedule.Add(world.CreateInstance<HumanoidMovementSystem>());
@@ -59,7 +74,8 @@ public static class MainGameWorldBuilder
         return [
           world.CreateInstance<AnimationAdvanceSystem>(),
           world.CreateInstance<TransformSpriteSystem>(),
-          world.CreateInstance<RenderSpriteSystem>()  
+          world.CreateInstance<RenderTileMapSystem>(),
+          world.CreateInstance<RenderSpriteSystem>()
         ];
     }
 }

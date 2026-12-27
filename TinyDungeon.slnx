@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="game/game.csproj" />
+  <Project Path="tiny-engine/engine/TinyEngine.csproj" />
+</Solution>

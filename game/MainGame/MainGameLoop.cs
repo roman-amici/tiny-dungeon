@@ -10,10 +10,10 @@ namespace TinyDungeon;
 
 public class MainGameLoop : GameLoop
 {
-    public List<GameSystem> Schedule {get;} = new();
-    public TimeDelta TimeDelta {get;} = new();
-    public Screen Screen {get;  }
-    public World World {get; }
+    public List<GameSystem> Schedule { get; } = new();
+    public TimeDelta TimeDelta { get; } = new();
+    public Screen Screen { get; }
+    public World World { get; }
 
     public MainGameLoop() : base(new())
     {
@@ -24,13 +24,16 @@ public class MainGameLoop : GameLoop
 
         Screen = new Screen(1280, 720, "TinyDungeon");
 
-        var galTexture = Texture.LoadTexture(Screen.Renderer.RendererPtr, "Assets/Gal.png" );
-        var overlays = new SpritesOverlay()
+        var galTexture = Texture.LoadTexture(Screen.Renderer.RendererPtr, "Assets/Gal.png");
+        var spritesOverlay = new SpritesOverlay()
         {
             PlayerCharacter = new HumanoidSpriteSheet(galTexture)
         };
 
-        World = MainGameWorldBuilder.Build(Screen, InputState, TimeDelta, overlays);
+        var mapSprites = Texture.LoadTexture(Screen.Renderer.RendererPtr, "Assets/Overworld.png");
+        var overworldOverlay = OverworldOverlay.FromTexture(mapSprites);
+
+        World = MainGameWorldBuilder.Build(Screen, InputState, TimeDelta, overworldOverlay, spritesOverlay);
         Schedule.Clear();
         Schedule.AddRange(MainGameWorldBuilder.BuildSchedule(World));
     }
@@ -39,7 +42,7 @@ public class MainGameLoop : GameLoop
     {
         TimeDelta.Delta = delta;
         Screen.Renderer.Clear();
-        foreach(var system in Schedule)
+        foreach (var system in Schedule)
         {
             system.Execute();
         }
@@ -51,5 +54,5 @@ public class MainGameLoop : GameLoop
 
 public class TimeDelta
 {
-    public TimeSpan Delta {get; set;}
+    public TimeSpan Delta { get; set; }
 }
